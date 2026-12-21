@@ -1154,6 +1154,160 @@
       white-space: nowrap;
     }
     .chat-new-btn:hover { background: var(--maroon-soft); }
+    .chat-new-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .copilot-bottom { position: relative; }
+    .chat-head-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .chat-history-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      color: var(--maroon-header);
+      border: 1px solid var(--maroon-border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chat-history-toggle:hover, .chat-history-toggle[aria-expanded="true"] { background: var(--maroon-soft); }
+    .chat-active-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .chat-history-panel {
+      position: absolute;
+      inset: 44px 10px 10px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(28, 25, 23, 0.14);
+      display: none;
+      flex-direction: column;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .chat-history-panel.open { display: flex; }
+    .chat-history-search {
+      margin: 10px 10px 6px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+    .chat-history-search:focus { border-color: var(--maroon-border); }
+    .chat-history-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 6px 8px;
+    }
+    .chat-history-group {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 9px 6px 4px;
+    }
+    .chat-history-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 6px 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      font-size: 12px;
+    }
+    .chat-history-item:hover { background: #f8f6f7; }
+    .chat-history-item.active {
+      background: var(--maroon-soft);
+      border-left-color: var(--maroon-header);
+      font-weight: 600;
+    }
+    .chat-history-item-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-history-actions { display: none; gap: 2px; }
+    .chat-history-item:hover .chat-history-actions,
+    .chat-history-item.active .chat-history-actions,
+    .chat-history-item:focus-within .chat-history-actions { display: inline-flex; }
+    .chat-icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .chat-icon-btn:hover { background: #ece7e9; color: var(--maroon-header); }
+    .chat-icon-btn.danger:hover { background: #fee2e2; color: var(--red); }
+    .chat-rename-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      padding: 3px 6px;
+      border: 1px solid var(--maroon-border);
+      border-radius: 5px;
+      outline: none;
+    }
+    .chat-confirm {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      font-size: 11.5px;
+      color: var(--red);
+    }
+    .chat-confirm button {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .chat-confirm button.danger { background: var(--red); color: #fff; border-color: var(--red); }
+    .chat-history-state {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 18px 10px;
+      line-height: 1.5;
+    }
+    .chat-load-more {
+      display: block;
+      margin: 6px auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 3px 10px;
+      color: var(--maroon-header);
+      cursor: pointer;
+    }
+    .chat-load-more:hover { background: var(--maroon-soft); }
     .chat-notice {
       font-size: 11px;
       color: var(--muted);
@@ -1574,14 +1728,25 @@
         <!-- Bottom 60%: Conversation History -->
         <div class="copilot-bottom">
           <div class="copilot-history-head">
-            <div class="copilot-history-title">Conversation history</div>
+            <div class="chat-head-left">
+              <button type="button" class="chat-history-toggle" id="chatHistoryToggle" onclick="toggleHistoryPanel()" aria-expanded="false" aria-controls="chatHistoryPanel" title="Previous conversations">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline><polyline points="12 7 12 12 15 14"></polyline></svg>
+                History
+              </button>
+              <div class="chat-active-title" id="chatActiveTitle" title="New chat">New chat</div>
+            </div>
             <div class="copilot-history-controls">
-              <select id="chatThreadSelect" class="chat-thread-select" onchange="switchChatThread(this.value)" title="Switch conversation thread" style="display:none;"></select>
-              <button type="button" class="chat-new-btn" onclick="startNewChat()">+ New chat</button>
+              <button type="button" class="chat-new-btn" id="chatNewBtn" onclick="startNewChat()">+ New chat</button>
             </div>
           </div>
           <div class="chat-notice">
-            Temporary session memory: conversation context resets when the server restarts.
+            Conversations are saved to your history and restored after refresh.
+          </div>
+          <div class="chat-history-panel" id="chatHistoryPanel" role="dialog" aria-label="Conversation history">
+            <input type="search" class="chat-history-search" id="chatHistorySearch" placeholder="Search conversations..." maxlength="200" autocomplete="off" oninput="onHistorySearch()" />
+            <div class="chat-history-list" id="chatHistoryList">
+              <div class="chat-history-state">Loading conversations...</div>
+            </div>
           </div>
           <div class="chat-messages" id="chatMessages">
             <div class="chat-empty">
@@ -2420,74 +2585,332 @@
       }
     }
 
-    function makeThreadId() {
-      return (window.crypto && crypto.randomUUID)
-        ? crypto.randomUUID().replace(/-/g, "")
-        : `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-    }
+    // ---- Persistent conversation history (PostgreSQL via /api/chat/threads) ----
+    const ACTIVE_THREAD_KEY = "atsCopilotActiveThread";
+    const EMPTY_CHAT_HTML = `<div class="chat-empty">Ask a question about Open Positions, Pipeline stages, Interviews, or Risk Analytics.</div>`;
 
-    let chatThreadId = makeThreadId();
-    let chatThreads = [{ id: chatThreadId, label: "Current chat", messages: [] }];
+    let chatThreadId = null;          // null = new chat, not yet saved
+    let chatThreadTitle = "New chat";
     let chatSending = false;
+    let chatLoadingThread = false;
     let copilotState = "idle"; // idle | listening | transcribing | thinking | error
     let lastRetryAction = null;
+    let historyThreads = [];
+    let historyPage = 1;
+    let historyHasMore = false;
+    let historyQuery = "";
+    let historySearchTimer = null;
+    let historyLoadSeq = 0;
+    let olderMessagesBeforeId = null;
 
-    function getCurrentThread() {
-      let t = chatThreads.find(x => x.id === chatThreadId);
-      if (!t) {
-        t = { id: chatThreadId, label: "Current chat", messages: [] };
-        chatThreads.push(t);
-      }
-      return t;
+    function newRequestId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      const b = crypto.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+      return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
     }
 
-    function updateThreadSelector() {
-      const sel = document.getElementById("chatThreadSelect");
-      if (!sel) return;
-      if (chatThreads.length <= 1) {
-        sel.style.display = "none";
+    async function chatApi(url, options = {}) {
+      const opts = { credentials: "same-origin", ...options };
+      if (opts.body !== undefined) {
+        opts.headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      }
+      const res = await fetch(url, opts);
+      let data = {};
+      try { data = await res.json(); } catch (_) { data = {}; }
+      if (!res.ok) {
+        const err = new Error(data.error || `Request failed (${res.status})`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function setActiveThread(id, title) {
+      chatThreadId = id;
+      chatThreadTitle = title || "New chat";
+      const el = document.getElementById("chatActiveTitle");
+      if (el) {
+        el.textContent = chatThreadTitle;
+        el.title = chatThreadTitle;
+      }
+      try {
+        if (id) localStorage.setItem(ACTIVE_THREAD_KEY, id);
+        else localStorage.removeItem(ACTIVE_THREAD_KEY);
+      } catch (_) { /* storage unavailable */ }
+      renderHistoryList();
+    }
+
+    function chatBusy() {
+      return chatSending || chatLoadingThread || copilotState === "listening" || copilotState === "transcribing";
+    }
+
+    // -- History panel --
+    function toggleHistoryPanel(force) {
+      const panel = document.getElementById("chatHistoryPanel");
+      const btn = document.getElementById("chatHistoryToggle");
+      const open = typeof force === "boolean" ? force : !panel.classList.contains("open");
+      panel.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        loadHistory(true);
+        document.getElementById("chatHistorySearch").focus();
+      }
+    }
+
+    function onHistorySearch() {
+      clearTimeout(historySearchTimer);
+      historySearchTimer = setTimeout(() => {
+        historyQuery = document.getElementById("chatHistorySearch").value.trim();
+        loadHistory(true);
+      }, 300);
+    }
+
+    async function loadHistory(reset) {
+      const list = document.getElementById("chatHistoryList");
+      const seq = ++historyLoadSeq;
+      if (reset) {
+        historyPage = 1;
+        if (!historyThreads.length) list.innerHTML = `<div class="chat-history-state">Loading conversations...</div>`;
+      }
+      const params = new URLSearchParams({ page: String(historyPage), page_size: "30" });
+      if (historyQuery) params.set("q", historyQuery);
+      try {
+        const data = await chatApi(`/api/chat/threads?${params}`);
+        if (seq !== historyLoadSeq) return;
+        historyThreads = reset ? data.threads : historyThreads.concat(data.threads);
+        historyHasMore = data.has_more;
+        renderHistoryList();
+      } catch (err) {
+        if (seq !== historyLoadSeq) return;
+        list.innerHTML = `<div class="chat-history-state">${esc(err.message)}</div>`;
+      }
+    }
+
+    function loadMoreHistory() {
+      historyPage += 1;
+      loadHistory(false);
+    }
+
+    function historyGroupLabel(iso) {
+      const d = new Date(iso);
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      const dayMs = 86400000;
+      if (d >= startOfToday) return "Today";
+      if (d >= new Date(startOfToday - dayMs)) return "Yesterday";
+      if (d >= new Date(startOfToday - 7 * dayMs)) return "Previous 7 Days";
+      return "Older";
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById("chatHistoryList");
+      if (!list) return;
+      if (!historyThreads.length) {
+        list.innerHTML = `<div class="chat-history-state">${historyQuery ? "No conversations match your search." : "No previous conversations yet.<br>Ask a question to start one."}</div>`;
         return;
       }
-      sel.style.display = "inline-block";
-      sel.innerHTML = chatThreads
-        .map(t => `<option value="${esc(t.id)}" ${t.id === chatThreadId ? "selected" : ""}>${esc(t.label)}</option>`)
-        .join("");
+      let html = "";
+      let lastGroup = null;
+      historyThreads.forEach(t => {
+        const group = historyGroupLabel(t.updated_at);
+        if (group !== lastGroup) {
+          html += `<div class="chat-history-group">${group}</div>`;
+          lastGroup = group;
+        }
+        const active = t.thread_id === chatThreadId;
+        html += `
+          <div class="chat-history-item${active ? " active" : ""}" data-id="${esc(t.thread_id)}" tabindex="0"
+               onclick="openThreadFromHistory('${esc(t.thread_id)}')"
+               onkeydown="if(event.key==='Enter'&&event.target===this){openThreadFromHistory('${esc(t.thread_id)}');}"
+               ${active ? 'aria-current="true"' : ""}>
+            <span class="chat-history-item-title" title="${esc(t.title)}">${esc(t.title)}</span>
+            <span class="chat-history-actions">
+              <button type="button" class="chat-icon-btn" title="Rename" aria-label="Rename conversation"
+                onclick="event.stopPropagation(); beginRenameThread('${esc(t.thread_id)}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+              </button>
+              <button type="button" class="chat-icon-btn danger" title="Delete" aria-label="Delete conversation"
+                onclick="event.stopPropagation(); confirmDeleteThread('${esc(t.thread_id)}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+              </button>
+            </span>
+          </div>`;
+      });
+      if (historyHasMore) {
+        html += `<button type="button" class="chat-load-more" onclick="loadMoreHistory()">Load more</button>`;
+      }
+      list.innerHTML = html;
     }
 
-    function renderThreadMessages() {
+    function historyItemEl(threadId) {
+      return [...document.querySelectorAll("#chatHistoryList .chat-history-item")].find(el => el.dataset.id === threadId);
+    }
+
+    function beginRenameThread(threadId) {
+      const item = historyItemEl(threadId);
+      const t = historyThreads.find(x => x.thread_id === threadId);
+      if (!item || !t) return;
+      item.onclick = null;
+      item.innerHTML = `<input class="chat-rename-input" maxlength="120" aria-label="Conversation title" />`;
+      const input = item.querySelector("input");
+      input.value = t.title;
+      input.focus();
+      input.select();
+      let done = false;
+      const finish = async save => {
+        if (done) return;
+        done = true;
+        const title = input.value.trim();
+        if (save && title && title !== t.title) {
+          try {
+            const data = await chatApi(`/api/chat/threads/${encodeURIComponent(threadId)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ title }),
+            });
+            t.title = data.thread.title;
+            t.title_source = data.thread.title_source;
+            if (threadId === chatThreadId) setActiveThread(chatThreadId, t.title);
+          } catch (err) {
+            setCopilotState("error", "Rename failed", err.message);
+          }
+        }
+        renderHistoryList();
+      };
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); finish(true); }
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false); }
+      });
+      input.addEventListener("blur", () => finish(true));
+      input.addEventListener("click", e => e.stopPropagation());
+    }
+
+    function confirmDeleteThread(threadId) {
+      const item = historyItemEl(threadId);
+      if (!item) return;
+      item.onclick = null;
+      item.innerHTML = `
+        <div class="chat-confirm" onclick="event.stopPropagation()">
+          <span style="flex:1;">Delete this chat?</span>
+          <button type="button" class="danger">Delete</button>
+          <button type="button">Cancel</button>
+        </div>`;
+      const [delBtn, cancelBtn] = item.querySelectorAll("button");
+      cancelBtn.addEventListener("click", () => renderHistoryList());
+      delBtn.addEventListener("click", async () => {
+        delBtn.disabled = true;
+        try {
+          await chatApi(`/api/chat/threads/${encodeURIComponent(threadId)}`, { method: "DELETE" });
+          historyThreads = historyThreads.filter(x => x.thread_id !== threadId);
+          if (threadId === chatThreadId) resetToNewChat();
+          renderHistoryList();
+        } catch (err) {
+          setCopilotState("error", "Delete failed", err.message);
+          renderHistoryList();
+        }
+      });
+      delBtn.focus();
+    }
+
+    // -- Conversation loading --
+    function resetToNewChat() {
+      olderMessagesBeforeId = null;
+      document.getElementById("chatMessages").innerHTML = EMPTY_CHAT_HTML;
+      setActiveThread(null, "New chat");
+    }
+
+    function renderLoadOlderButton() {
       const box = document.getElementById("chatMessages");
-      const thread = getCurrentThread();
-      box.innerHTML = "";
-      if (!thread.messages.length) {
-        box.innerHTML = `<div class="chat-empty">Ask a question about Open Positions, Pipeline stages, Interviews, or Risk Analytics.</div>`;
-        return;
+      const existing = box.querySelector(".chat-load-more");
+      if (existing) existing.remove();
+      if (olderMessagesBeforeId) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chat-load-more";
+        btn.textContent = "Load earlier messages";
+        btn.onclick = loadOlderMessages;
+        box.prepend(btn);
       }
-      thread.messages.forEach(m => createChatRow(m.role, m.text));
-      box.scrollTop = box.scrollHeight;
     }
 
-    function switchChatThread(threadId) {
-      if (!threadId || threadId === chatThreadId) return;
-      chatThreadId = threadId;
-      renderThreadMessages();
-      updateThreadSelector();
+    async function loadThread(threadId, { quiet = false } = {}) {
+      const box = document.getElementById("chatMessages");
+      chatLoadingThread = true;
+      box.innerHTML = `<div class="chat-empty">Loading conversation...</div>`;
+      try {
+        const data = await chatApi(`/api/chat/threads/${encodeURIComponent(threadId)}?limit=50`);
+        box.innerHTML = "";
+        setActiveThread(data.thread.thread_id, data.thread.title);
+        if (!data.messages.length) box.innerHTML = EMPTY_CHAT_HTML;
+        data.messages.forEach(m => createChatRow(m.role, m.content));
+        olderMessagesBeforeId = data.next_before_id;
+        renderLoadOlderButton();
+        box.scrollTop = box.scrollHeight;
+      } catch (err) {
+        resetToNewChat();
+        if (!quiet) setCopilotState("error", "Could not open conversation", err.message);
+      } finally {
+        chatLoadingThread = false;
+      }
+    }
+
+    async function loadOlderMessages() {
+      if (!chatThreadId || !olderMessagesBeforeId) return;
+      const box = document.getElementById("chatMessages");
+      const threadAtStart = chatThreadId;
+      try {
+        const data = await chatApi(
+          `/api/chat/threads/${encodeURIComponent(chatThreadId)}?limit=50&before_id=${olderMessagesBeforeId}`
+        );
+        if (threadAtStart !== chatThreadId) return;
+        const prevHeight = box.scrollHeight;
+        const btn = box.querySelector(".chat-load-more");
+        if (btn) btn.remove();
+        const frag = document.createDocumentFragment();
+        data.messages.forEach(m => frag.appendChild(buildChatRow(m.role, m.content).row));
+        box.prepend(frag);
+        olderMessagesBeforeId = data.next_before_id;
+        renderLoadOlderButton();
+        box.scrollTop = box.scrollHeight - prevHeight;
+      } catch (err) {
+        setCopilotState("error", "Could not load earlier messages", err.message);
+      }
+    }
+
+    function openThreadFromHistory(threadId) {
+      if (chatSending || chatLoadingThread) {
+        setCopilotState(copilotState, "Please wait", "Wait for the current response to finish.");
+        return;
+      }
+      toggleHistoryPanel(false);
+      if (threadId === chatThreadId) return;
+      setCopilotState("idle", "How can I help you?", "");
+      loadThread(threadId);
     }
 
     function startNewChat() {
-      const current = getCurrentThread();
-      if (!current.messages.length) {
-        document.getElementById("chatInput").focus();
-        setCopilotState("idle", "How can I help you?", "");
-        return;
-      }
-      const newId = makeThreadId();
-      chatThreadId = newId;
-      chatThreads.push({ id: newId, label: `Chat ${chatThreads.length + 1}`, messages: [] });
-      renderThreadMessages();
-      updateThreadSelector();
+      if (chatSending || chatLoadingThread) return;
+      toggleHistoryPanel(false);
+      resetToNewChat();
       setCopilotState("idle", "How can I help you?", "");
       document.getElementById("chatInput").focus();
     }
+
+    async function initChatHistory() {
+      let stored = null;
+      try { stored = localStorage.getItem(ACTIVE_THREAD_KEY); } catch (_) { stored = null; }
+      if (stored) await loadThread(stored, { quiet: true });
+      loadHistory(true);
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const panel = document.getElementById("chatHistoryPanel");
+        if (panel && panel.classList.contains("open")) toggleHistoryPanel(false);
+      }
+    });
 
     function setCopilotState(state, statusMsg, previewText = "") {
       copilotState = state;
@@ -2631,7 +3054,13 @@
       const box = document.getElementById("chatMessages");
       const empty = box.querySelector(".chat-empty");
       if (empty) empty.remove();
+      const parts = buildChatRow(role, text);
+      box.appendChild(parts.row);
+      box.scrollTop = box.scrollHeight;
+      return parts;
+    }
 
+    function buildChatRow(role, text) {
       const row = document.createElement("div");
       row.className = `chat-row ${role}`;
 
@@ -2652,76 +3081,75 @@
       } else {
         row.append(avatar, msgDiv);
       }
-      box.appendChild(row);
-      box.scrollTop = box.scrollHeight;
       return { row, avatar, msgDiv };
-    }
-
-    function appendChatMsg(role, text) {
-      const thread = getCurrentThread();
-      thread.messages.push({ role, text });
-      if (role === "user" && thread.messages.filter(m => m.role === "user").length === 1) {
-        thread.label = text.length > 22 ? `${text.slice(0, 22)}...` : text;
-        updateThreadSelector();
-      }
-      return createChatRow(role, text);
     }
 
     async function sendChatMessage(event) {
       if (event) event.preventDefault();
-      if (chatSending || copilotState === "listening" || copilotState === "transcribing") return;
+      if (chatBusy()) return;
       const input = document.getElementById("chatInput");
       const msg = input.value.trim();
       if (!msg) return;
 
-      appendChatMsg("user", msg);
+      createChatRow("user", msg);
       input.value = "";
-      await runChatRequest(msg);
+      if (!chatThreadId) {
+        // Create the conversation first so a retry always targets the same thread.
+        chatSending = true;
+        try {
+          const created = await chatApi("/api/chat/threads", { method: "POST", body: "{}" });
+          setActiveThread(created.thread.thread_id, created.thread.title);
+        } catch (err) {
+          const row = createChatRow("assistant", "");
+          markRowError(row, err.message || "Unable to start a new conversation.");
+          setCopilotState("error", "Something went wrong", err.message);
+          return;
+        } finally {
+          chatSending = false;
+        }
+      }
+      // One request id per question: a retry reuses it so the server never stores it twice.
+      await runChatRequest(msg, newRequestId(), chatThreadId);
     }
 
-    async function runChatRequest(msg) {
+    function markRowError(loadingRow, errMsg) {
+      loadingRow.row.className = "chat-row error";
+      loadingRow.avatar.className = "chat-avatar error";
+      loadingRow.msgDiv.className = "chat-msg error";
+      loadingRow.msgDiv.textContent = errMsg;
+    }
+
+    async function runChatRequest(msg, requestId, threadId) {
+      if (chatSending) return;
       chatSending = true;
-      lastRetryAction = () => runChatRequest(msg);
+      document.getElementById("chatNewBtn").disabled = true;
+      lastRetryAction = () => {
+        if (chatThreadId === threadId) runChatRequest(msg, requestId, threadId);
+        else setCopilotState("idle", "How can I help you?", "");
+      };
       setCopilotState("thinking", "Thinking...", `“${msg}”`);
       const loadingRow = createChatRow("assistant", "Analyzing ATS data...");
-      const thread = getCurrentThread();
 
       try {
-        const res = await fetch("/api/chat", {
+        const data = await chatApi("/api/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: msg, thread_id: chatThreadId }),
+          body: JSON.stringify({ message: msg, thread_id: threadId, request_id: requestId }),
         });
-        const data = await res.json();
-        if (!res.ok) {
-          const errMsg = data.error || "Unable to get a response.";
-          loadingRow.row.className = "chat-row error";
-          loadingRow.avatar.className = "chat-avatar error";
-          loadingRow.msgDiv.className = "chat-msg error";
-          loadingRow.msgDiv.textContent = errMsg;
-          thread.messages.push({ role: "error", text: errMsg });
-          setCopilotState("error", "Something went wrong", errMsg);
-        } else {
-          if (data.thread_id) {
-            thread.id = data.thread_id;
-            chatThreadId = data.thread_id;
-          }
-          const reply = data.reply || "No response returned.";
-          loadingRow.msgDiv.innerHTML = renderSafeMarkdown(reply);
-          thread.messages.push({ role: "assistant", text: reply });
-          document.getElementById("chatMessages").scrollTop = document.getElementById("chatMessages").scrollHeight;
-          lastRetryAction = null;
-          setCopilotState("idle", "How can I help you?", "");
-        }
+        const reply = data.reply || "No response returned.";
+        loadingRow.msgDiv.innerHTML = renderSafeMarkdown(reply);
+        setActiveThread(data.thread_id, data.title);
+        document.getElementById("chatMessages").scrollTop = document.getElementById("chatMessages").scrollHeight;
+        lastRetryAction = null;
+        setCopilotState("idle", "How can I help you?", "");
+        loadHistory(true);
       } catch (err) {
-        const errMsg = "Network error while contacting the analytics assistant.";
-        loadingRow.row.className = "chat-row error";
-        loadingRow.avatar.className = "chat-avatar error";
-        loadingRow.msgDiv.className = "chat-msg error";
-        loadingRow.msgDiv.textContent = errMsg;
-        thread.messages.push({ role: "error", text: errMsg });
-        setCopilotState("error", "Network error", errMsg);
+        const errMsg = err.status
+          ? (err.message || "Unable to get a response.")
+          : "Network error while contacting the analytics assistant.";
+        markRowError(loadingRow, errMsg);
+        setCopilotState("error", err.status ? "Something went wrong" : "Network error", errMsg);
       } finally {
+        document.getElementById("chatNewBtn").disabled = false;
         chatSending = false;
         if (copilotState === "thinking") {
           setCopilotState("idle", "How can I help you?", "");
@@ -3055,6 +3483,7 @@
     startWaveLoop();
     loadSummary();
     loadEnterpriseHub();
+    initChatHistory();
   </script>
 </body>
 
