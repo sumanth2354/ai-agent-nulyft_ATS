@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cortex Analytics</title>
+  <style>
+    :root {
+      --maroon: #6e0f2b;
+      --maroon-dark: #540920;
+      --maroon-header: #78122f;
+      --maroon-light: #982346;
+      --maroon-soft: #f9eff2;
+      --maroon-border: #dfb8c4;
+      --bg: #f4f4f6;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --text: #1c1917;
+      --muted: #6b7280;
+      --red: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 13.5px;
+    }
+
+    .page-wrap {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+
+    .btn-primary {
+      background: var(--maroon-header);
+      color: #fff;
+      border: 1px solid var(--maroon-header);
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--maroon-light);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--maroon-header);
+      border: 1px solid var(--maroon-border);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .btn-outline:hover {
+      background: var(--maroon-soft);
+    }
+
+    /* Top Horizontal Summary Strip */
+    .summary-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+
+    .strip-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .strip-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--maroon-header);
+    }
+
+    .strip-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .strip-dot {
+      color: var(--maroon-border);
+      font-weight: 800;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    /* Three Vertical Sections Grid (Equal Width) */
+    .three-sections-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1180px) {
+      .three-sections-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .blank-section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Panel Card */
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      background: var(--maroon-header);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-footer-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Section 1.1: Inverted Trapezoid Funnel + Side Rejection Branches */
+    .funnel-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .funnel-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 155px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .funnel-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trapezoid-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .trapezoid {
+      height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.12s;
+      padding: 4px 12px;
+      line-height: 1.15;
+    }
+
+    .trapezoid:hover {
+      filter: brightness(0.95);
+      transform: scale(1.015);
+    }
+
+    .trap-label {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .trap-count {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .rej-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #f0cfd8;
+      background: #fdf6f8;
+      color: var(--maroon-dark);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .rej-pill:hover {
+      background: var(--maroon-soft);
+      border-color: var(--maroon);
+    }
+
+    .rej-pill strong {
+      font-weight: 800;
+      color: var(--maroon-header);
+    }
+
+    .round-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+    }
+
+    .pill-maroon {
+      background: var(--maroon-soft);
+      border-color: var(--maroon-border);
+      color: var(--maroon-header);
+    }
+
+    /* Section 1.2: Near-Closure Radar */
+    .radar-summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #faf9fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    .radar-stat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .radar-stat:first-child {
+      border-right: 1px solid var(--border);
+      padding-right: 8px;
+    }
+
+    .radar-stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--maroon-header);
+      line-height: 1;
+    }
+
+    .radar-stat-lbl {
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .radar-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .radar-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radar-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+    }
+
+    .radar-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .radar-card-client {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .radar-card-cands {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .radar-round-badge {
+      background: #f3eff1;
+      border: 1px solid #e2d5da;
+      color: var(--text);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .radar-action-btn {
+      width: 100%;
+      background: var(--maroon-header);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .radar-action-btn:hover {
+      background: var(--maroon-light);
+    }
+
+    .radar-more-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    /* Section 1.3: Interview Velocity & No-Show Radar */
+    .iv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .iv-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .iv-kpi-box {
+      background: #faf9fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .iv-kpi-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--maroon-header);
+      line-height: 1.1;
+    }
+
+    .iv-kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .iv-chart-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fcfcfd;
+    }
+
+    .iv-chart-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .iv-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      align-items: end;
+      height: 110px;
+      padding-top: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .iv-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .iv-bar-col:hover .iv-bar-rect {
+      filter: brightness(1.12);
+    }
+
+    .iv-bar-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--maroon-dark);
+    }
+
+    .iv-bar-rect {
+      width: 44%;
+      min-width: 22px;
+      background: linear-gradient(180deg, var(--maroon-light) 0%, var(--maroon-header) 100%);
+      border-radius: 5px 5px 0 0;
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .iv-bar-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding-top: 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Diagnostics / Empty / Error */
+    .diag-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--red);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    /* Closeable Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 940px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--maroon-soft);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+
+    .modal-close {
+      background: #fff;
+      border: 1px solid var(--maroon-border);
+      color: var(--maroon-header);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-toolbar {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input,
+    .select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 12.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f3f5;
+      font-size: 12.5px;
+    }
+
+    th {
+      background: #fdf2f5;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+
+    .modal-footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pager {
+      display: flex;
+      gap: 6px;
+    }
+
+    .page-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-btn.active {
+      background: var(--maroon-header);
+      color: #fff;
+      border-color: var(--maroon-header);
+    }
+
+    /* Section 3: Enterprise Analytics Hub */
+    .hub-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hub-metric-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #faf9fa;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .hub-metric-card:hover {
+      border-color: var(--maroon);
+      background: var(--maroon-soft);
+    }
+    .hub-metric-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--maroon-header);
+      line-height: 1.1;
+    }
+    .hub-metric-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .hub-metric-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .hub-alert-group {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .hub-alert-head {
+      background: var(--maroon-header);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--maroon-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .hub-alert-link {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .hub-alert-link:hover { color: #fff; }
+    .hub-alert-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .hub-alert-row {
+      padding: 8px 11px;
+      border-bottom: 1px solid #f1f3f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .hub-alert-row:last-child { border-bottom: none; }
+    .hub-alert-row:hover { background: #faf8f9; }
+    .hub-alert-main { font-weight: 600; color: var(--text); }
+    .hub-alert-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .hub-alert-empty {
+      padding: 10px 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Section 2: ASTER CO-PILOT Voice & Chat Interface */
+    .copilot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 820px;
+      min-height: 680px;
+      min-width: 0;
+    }
+    @media (max-width: 1180px) {
+      .copilot-card {
+        height: auto;
+        min-height: 640px;
+      }
+    }
+
+    /* Top 40%: Voice Assistant */
+    .copilot-top {
+      flex: 0 0 40%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px 12px;
+      background: radial-gradient(circle at 50% 44%, #fdf2f6 0%, #ffffff 68%);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      min-height: 295px;
+    }
+    .copilot-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .copilot-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .copilot-brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--maroon-soft);
+      color: var(--maroon-header);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .copilot-brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--maroon-header);
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+    }
+    .copilot-brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .copilot-stop-wrap {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .copilot-card[data-state="listening"] .copilot-stop-wrap {
+      display: inline-flex;
+    }
+    .copilot-stop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: var(--maroon-dark);
+      border: 1px solid var(--maroon-border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copilot-stop-pill:hover {
+      background: var(--maroon-soft);
+      border-color: var(--maroon);
+    }
+    .copilot-stop-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--maroon-header);
+      display: inline-block;
+    }
+    .copilot-cancel-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 2px 4px;
+    }
+    .copilot-cancel-link:hover { color: var(--maroon-dark); }
+
+    /* Orb + Symmetrical Waveform Stage */
+    .copilot-stage {
+      position: relative;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px -14px 2px;
+      overflow: hidden;
+    }
+    .copilot-wave-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .copilot-orb-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+      cursor: pointer;
+    }
+    .copilot-orb-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(190, 42, 92, 0.28);
+      pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .copilot-orb {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #f4729a 0%, #b31b4e 42%, #6e0f2b 82%, #4a081b 100%);
+      box-shadow:
+        0 0 22px rgba(180, 32, 82, 0.35),
+        0 0 42px rgba(236, 72, 128, 0.18),
+        inset 0 2px 12px rgba(255, 215, 230, 0.45),
+        inset 0 -8px 18px rgba(74, 8, 27, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      padding: 0 14px;
+      position: relative;
+      animation: orbBreathe 3.8s ease-in-out infinite;
+    }
+    .orb-bar {
+      width: 2.5px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      transition: height 0.08s ease;
+    }
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    @keyframes orbSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbPulseFast {
+      0%, 100% { transform: scale(0.98); box-shadow: 0 0 20px rgba(180, 32, 82, 0.35), inset 0 2px 12px rgba(255, 215, 230, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(219, 39, 119, 0.48), inset 0 2px 14px rgba(255, 225, 236, 0.65); }
+    }
+    .copilot-card[data-state="listening"] .copilot-orb {
+      animation: none;
+      box-shadow:
+        0 0 28px rgba(219, 39, 119, 0.48),
+        0 0 54px rgba(244, 114, 154, 0.28),
+        inset 0 2px 14px rgba(255, 225, 238, 0.6),
+        inset 0 -8px 18px rgba(74, 8, 27, 0.55);
+    }
+    .copilot-card[data-state="transcribing"] .copilot-orb {
+      animation: orbPulseFast 1.3s ease-in-out infinite;
+    }
+    .copilot-card[data-state="thinking"] .copilot-orb-ring {
+      border-style: dashed;
+      border-color: rgba(152, 35, 70, 0.55);
+      animation: orbSpin 3.6s linear infinite;
+    }
+    .copilot-card[data-state="thinking"] .copilot-orb {
+      animation: orbPulseFast 1.8s ease-in-out infinite;
+    }
+    .copilot-card[data-state="error"] .copilot-orb {
+      animation: none;
+      background: radial-gradient(circle at 32% 28%, #f87171 0%, #b91c1c 55%, #7f1d1d 100%);
+      box-shadow: 0 0 22px rgba(185, 28, 28, 0.35), inset 0 2px 10px rgba(255, 220, 220, 0.4);
+    }
+
+    /* Status + Preview + Retry */
+    .copilot-status-area {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-bottom: 8px;
+      min-height: 38px;
+    }
+    .copilot-status-text {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--maroon-header);
+      line-height: 1.2;
+    }
+    .copilot-preview {
+      font-size: 12px;
+      color: var(--text);
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 16px;
+    }
+    .copilot-card[data-state="error"] .copilot-status-text {
+      color: var(--red);
+    }
+    .copilot-card[data-state="error"] .copilot-preview {
+      color: var(--red);
+      white-space: normal;
+      font-size: 11.5px;
+    }
+    .copilot-retry-btn {
+      display: none;
+      margin-top: 3px;
+      background: #fff;
+      color: var(--maroon-header);
+      border: 1px solid var(--maroon-border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copilot-retry-btn:hover { background: var(--maroon-soft); }
+    .copilot-card[data-state="error"] .copilot-retry-btn {
+      display: inline-block;
+    }
+
+    /* Pill Input Bar */
+    .copilot-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #d9cbd0;
+      border-radius: 12px;
+      padding: 4px 6px 4px 12px;
+      box-shadow: 0 1px 3px rgba(110, 15, 43, 0.05);
+    }
+    .copilot-input-bar:focus-within {
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(120, 18, 47, 0.1);
+    }
+    .copilot-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 12.5px;
+      color: var(--text);
+      min-width: 0;
+      padding: 6px 0;
+    }
+    .copilot-input-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .mic-btn {
+      background: var(--maroon-header);
+      color: #fff;
+      border: 1px solid var(--maroon-header);
+      border-radius: 8px;
+      width: 34px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .mic-btn:hover:not(:disabled) {
+      background: var(--maroon-light);
+    }
+    .mic-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .mic-btn.recording {
+      background: #dc2626;
+      border-color: #b91c1c;
+    }
+    .send-icon-btn {
+      background: transparent;
+      color: var(--maroon-header);
+      border: none;
+      border-radius: 8px;
+      width: 32px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-icon-btn:hover:not(:disabled) {
+      background: var(--maroon-soft);
+    }
+    .send-icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Bottom 60%: Conversation History */
+    .copilot-bottom {
+      flex: 1 1 60%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 10px 14px 12px;
+      gap: 8px;
+      background: #fff;
+    }
+    .copilot-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .copilot-history-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .copilot-history-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-thread-select {
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text);
+      background: #fff;
+      max-width: 130px;
+      outline: none;
+    }
+    .chat-new-btn {
+      background: #fff;
+      color: var(--maroon-header);
+      border: 1px solid var(--maroon-border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chat-new-btn:hover { background: var(--maroon-soft); }
+    .chat-notice {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .chat-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 6px 2px 4px;
+    }
+    .chat-empty {
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+      margin: auto 0;
+      padding: 18px 12px;
+      line-height: 1.5;
+    }
+    .chat-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+    .chat-row.user {
+      justify-content: flex-end;
+    }
+    .chat-row.assistant, .chat-row.error {
+      justify-content: flex-start;
+    }
+    .chat-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .chat-avatar.user {
+      background: #f5eff1;
+      color: var(--maroon-header);
+      border: 1px solid #e6d5dc;
+    }
+    .chat-avatar.assistant {
+      background: var(--maroon-header);
+      color: #fff;
+    }
+    .chat-avatar.error {
+      background: #fee2e2;
+      color: var(--red);
+    }
+    .chat-msg {
+      max-width: 82%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .chat-msg.user {
+      background: #f9e8ee;
+      color: var(--text);
+      border-top-right-radius: 3px;
+      white-space: pre-wrap;
+    }
+    .chat-msg.assistant {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top-left-radius: 3px;
+      white-space: normal;
+      min-width: 0;
+    }
+    .chat-msg.error {
+      background: #fef2f2;
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+    .chat-md p { margin: 0 0 6px; }
+    .chat-md p:last-child { margin-bottom: 0; }
+    .chat-md h1, .chat-md h2, .chat-md h3, .chat-md h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+      margin: 8px 0 4px;
+    }
+    .chat-md h1:first-child, .chat-md h2:first-child, .chat-md h3:first-child, .chat-md h4:first-child {
+      margin-top: 0;
+    }
+    .chat-md ul, .chat-md ol {
+      margin: 4px 0 6px 18px;
+      padding: 0;
+    }
+    .chat-md li { margin-bottom: 2px; }
+    .chat-md code {
+      background: #f3f4f6;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+    .chat-md-table-wrap {
+      overflow-x: auto;
+      margin: 6px 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      max-width: 100%;
+    }
+    .chat-md table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .chat-md th, .chat-md td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #f1f3f5;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .chat-md th {
+      background: #fdf2f5;
+      color: var(--maroon-dark);
+      font-weight: 700;
+    }
+    .chat-md tr:last-child td { border-bottom: none; }
+
+    /* Respect Reduced Motion Accessibility Preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .copilot-orb, .copilot-orb-ring {
+        animation: none !important;
+        transition: none !important;
+      }
+      .orb-bar {
+        transition: none !important;
+      }
+    }
+
+    .radar-stat.clickable {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 4px 6px;
+      transition: background 0.12s;
+    }
+    .radar-stat.clickable:hover {
+      background: var(--maroon-soft);
+    }
+    .iv-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+    .iv-date-err {
+      font-size: 11.5px;
+      color: var(--red);
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrap">
+    <div class="header-row">
+      <h1 class="page-title">Analytics</h1>
+      <button class="btn-primary" onclick="loadSummary(); loadEnterpriseHub();">↻ Refresh</button>
+    </div>
+
+    <!-- Top Horizontal Summary Strip -->
+    <div class="summary-strip" aria-label="Key ATS Summary Metrics">
+      <div class="strip-item"
+        title="Sum of unfilled positions (num_positions - filled_positions) across Open requirements">
+        <span class="strip-val" id="stripOpenPos">—</span>
+        <span class="strip-lbl">Open Positions</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item"
+        title="Total active candidate submissions (requirement_candidates) across Open requirements">
+        <span class="strip-val" id="stripSubmitted">—</span>
+        <span class="strip-lbl">Candidates Submitted</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item"
+        title="Active submissions whose latest resolved granular status is Awaiting Screening Feedback">
+        <span class="strip-val" id="stripAwaitingScreening">—</span>
+        <span class="strip-lbl">Awaiting Screening</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item"
+        title="Submissions whose latest resolved granular status is Business Screen Reject on Open requirements">
+        <span class="strip-val" id="stripBizRejected">—</span>
+        <span class="strip-lbl">Business Screen Rejected</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item" id="stripBizSelectedItem"
+        title="Submissions whose latest resolved granular status is Business Screen Select">
+        <span class="strip-val" id="stripBizSelected">—</span>
+        <span class="strip-lbl">Business Screen Selected</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item" title="Total interview records across all rounds and statuses on Open requirements">
+        <span class="strip-val" id="stripTotalInterviews">—</span>
+        <span class="strip-lbl">Total Interviews</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item" title="Active submissions in L3, L4, or L5 stages (excluding rejects, drops, and final offers)">
+        <span class="strip-val" id="stripL3Plus">—</span>
+        <span class="strip-lbl">L3 and Above</span>
+      </div>
+      <span class="strip-dot">&bull;</span>
+      <div class="strip-item" title="Submissions in Final Select, Yet To Join, or Joined on Open requirements">
+        <span class="strip-val" id="stripSelected">—</span>
+        <span class="strip-lbl">Selected</span>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error-banner" style="display:none;"></div>
+    <div id="diagBox" class="diag-banner" style="display:none;"></div>
+
+    <!-- THREE VERTICAL SECTIONS (NO SIDEBAR) -->
+    <div class="three-sections-grid">
+      <!-- SECTION 1: EXISTING ANALYTICS PANELS STACKED VERTICALLY -->
+      <div class="section-column" aria-label="Section 1: Core ATS Analytics">
+        <!-- 1. Candidate Pipeline by Current Status -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><span>⧩</span> Candidate Pipeline by Current Status</div>
+            <div class="panel-header-meta" id="pipelineTotalMeta">Current Status Count: —</div>
+          </div>
+          <div class="panel-body">
+            <div class="round-pills" id="roundPills"></div>
+            <div id="pipelineContainer" class="funnel-layout">
+              <div class="empty-box">Loading candidate pipeline...</div>
+            </div>
+            <div class="panel-footer-note">
+              ⓘ Funnel counts reflect current submission statuses, not historical stage conversions. Click any stage or
+              rejection branch for details.
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Near-Closure Radar -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><span>◎</span> Near-Closure Radar</div>
+          </div>
+          <div class="panel-body">
+            <div class="radar-summary-strip">
+              <div class="radar-stat clickable" onclick="openNearClosureModal('requirements')" title="Click to view all open requirements near closure">
+                <div class="radar-stat-num" id="radarReqCount">—</div>
+                <div class="radar-stat-lbl">open requirements near close</div>
+              </div>
+              <div class="radar-stat clickable" onclick="openNearClosureModal('candidates')" title="Click to view all candidates at final required round or offer stage">
+                <div class="radar-stat-num" id="radarCandCount">—</div>
+                <div class="radar-stat-lbl">candidates at final required round or offer stage</div>
+              </div>
+            </div>
+
+            <div id="radarGrid" class="radar-cards-grid">
+              <div class="empty-box">Loading near-closure radar...</div>
+            </div>
+
+            <div class="radar-more-row" id="radarMoreRow" style="display:none;">
+              <button class="btn-outline" id="radarMoreBtn" onclick="toggleRadarMore()">More</button>
+            </div>
+
+            <div class="panel-footer-note" id="radarLimitationNote">
+              ⓘ Final round configuration per requirement is not stored in schema; showing observed active L3+ &amp; offer-stage candidates (Joined shown separately when open).
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Interview Velocity & No-Show Radar -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><span>📅</span> Interview Velocity &amp; No-Show Radar</div>
+            <div class="panel-header-meta" id="ivWeekMeta">Current Week (Mon–Sun)</div>
+          </div>
+          <div class="panel-body">
+            <div class="iv-filter-bar">
+              <select id="ivRangeSelect" class="select" onchange="onIvRangeChange()">
+                <option value="this_week">This Week</option>
+                <option value="last_week">Last Week</option>
+                <option value="last_10_days">Last 10 Days</option>
+                <option value="month">Month</option>
+                <option value="custom">Custom Date Range</option>
+              </select>
+              <input type="date" id="ivStartDate" class="input" style="display:none;" onchange="if(this.value && document.getElementById('ivEndDate').value) applyCustomIvRange();" />
+              <input type="date" id="ivEndDate" class="input" style="display:none;" onchange="if(document.getElementById('ivStartDate').value && this.value) applyCustomIvRange();" />
+              <button type="button" id="ivApplyBtn" class="btn-outline" style="display:none;" onclick="applyCustomIvRange()">Apply</button>
+            </div>
+            <div id="ivDateErr" class="iv-date-err"></div>
+            <div class="iv-grid">
+              <div class="iv-kpi-row">
+                <div class="iv-kpi-box">
+                  <div class="iv-kpi-num" id="ivTotal">—</div>
+                  <div class="iv-kpi-lbl">Scheduled / Completed</div>
+                  <div style="font-size:10.5px; color:var(--muted); margin-top:2px;" id="ivSplitMeta">—</div>
+                </div>
+                <div class="iv-kpi-box">
+                  <div class="iv-kpi-num" id="ivNoShow">—</div>
+                  <div class="iv-kpi-lbl">No-Show Count</div>
+                </div>
+                <div class="iv-kpi-box">
+                  <div class="iv-kpi-num" id="ivRate">—</div>
+                  <div class="iv-kpi-lbl">No-Show Rate</div>
+                </div>
+              </div>
+              <button class="btn-primary" onclick="openInterviewModal('no_show', null)">View No-Shows</button>
+              <div class="panel-footer-note" id="ivDenomNote" style="margin-top:0;"></div>
+
+              <div class="iv-chart-box">
+                <div class="iv-chart-title">
+                  <span>Interview Completion Split</span>
+                  <span style="font-size:11.5px; font-weight:500; color:var(--muted);">Mon–Fri (click a bar for day
+                    details)</span>
+                </div>
+                <div class="iv-bars" id="ivBars">
+                  <div class="empty-box" style="grid-column:1/-1;">Loading weekday split...</div>
+                </div>
+                <div class="iv-bar-labels" id="ivBarLabels"></div>
+              </div>
+            </div>
+            <div class="panel-footer-note" id="ivLimitNote"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- SECTION 2: ASTER CO-PILOT VOICE & CHAT INTERFACE -->
+      <section class="copilot-card" id="copilotCard" data-state="idle" aria-label="ATS CO-PILOT AI Assistant">
+        <!-- Top 40%: Voice Assistant -->
+        <div class="copilot-top">
+          <div class="copilot-header">
+            <div class="copilot-brand">
+              <div class="copilot-brand-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="copilot-brand-title">ATS CO-PILOT</div>
+                <div class="copilot-brand-sub">AI Assistant</div>
+              </div>
+            </div>
+            <div class="copilot-stop-wrap">
+              <button type="button" class="copilot-stop-pill" onclick="stopVoiceRecording()">
+                <span class="copilot-stop-dot" aria-hidden="true"></span>
+                <span id="voiceStopLabel">Stop recording</span>
+              </button>
+              <button type="button" class="copilot-cancel-link" onclick="cancelVoiceRecording()">Cancel</button>
+            </div>
+          </div>
+
+          <div class="copilot-stage">
+            <canvas id="copilotWaveCanvas" class="copilot-wave-canvas" aria-hidden="true"></canvas>
+            <div class="copilot-orb-wrap" onclick="toggleVoiceRecording()" title="Click to talk to ATS CO-PILOT" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVoiceRecording();}">
+              <div class="copilot-orb-ring" aria-hidden="true"></div>
+              <div class="copilot-orb" id="copilotOrb">
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+                <span class="orb-bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="copilot-status-area" aria-live="polite">
+            <div class="copilot-status-text" id="copilotStatusText">How can I help you?</div>
+            <div class="copilot-preview" id="copilotPreview"></div>
+            <button type="button" class="copilot-retry-btn" id="copilotRetryBtn" onclick="retryLastAction()">Retry</button>
+          </div>
+
+          <form class="copilot-input-bar" onsubmit="sendChatMessage(event)">
+            <input
+              type="text"
+              id="chatInput"
+              class="copilot-input"
+              placeholder="Ask anything about your ATS..."
+              maxlength="2000"
+              autocomplete="off"
+            />
+            <span class="copilot-input-divider" aria-hidden="true"></span>
+            <button
+              type="button"
+              id="micBtn"
+              class="mic-btn"
+              onclick="toggleVoiceRecording()"
+              title="Record voice question"
+              aria-label="Record voice question"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </button>
+            <button type="submit" id="chatSendBtn" class="send-icon-btn" title="Send message" aria-label="Send message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Bottom 60%: Conversation History -->
+        <div class="copilot-bottom">
+          <div class="copilot-history-head">
+            <div class="copilot-history-title">Conversation history</div>
+            <div class="copilot-history-controls">
+              <select id="chatThreadSelect" class="chat-thread-select" onchange="switchChatThread(this.value)" title="Switch conversation thread" style="display:none;"></select>
+              <button type="button" class="chat-new-btn" onclick="startNewChat()">+ New chat</button>
+            </div>
+          </div>
+          <div class="chat-notice">
+            Temporary session memory: conversation context resets when the server restarts.
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-empty">
+              Ask a question about Open Positions, Pipeline stages, Interviews, or Risk Analytics.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: ENTERPRISE ANALYTICS HUB -->
+      <section class="panel-card" aria-label="Enterprise Analytics Hub">
+        <div class="panel-header">
+          <div class="panel-title">Enterprise Analytics Hub</div>
+        </div>
+        <div class="panel-body">
+          <div class="hub-metrics-grid">
+            <div class="hub-metric-card" onclick="openHubModal('critical_ageing')">
+              <div class="hub-metric-num" id="hubCritical">—</div>
+              <div class="hub-metric-lbl">Critical Ageing</div>
+              <div class="hub-metric-sub">&gt; 90 days open</div>
+            </div>
+            <div class="hub-metric-card" onclick="openHubModal('screen_rejects')">
+              <div class="hub-metric-num" id="hubScreenRej">—</div>
+              <div class="hub-metric-lbl">Screen Rejects</div>
+              <div class="hub-metric-sub">Exact Screen Reject</div>
+            </div>
+            <div class="hub-metric-card" onclick="openHubModal('low_submissions')">
+              <div class="hub-metric-num" id="hubLowSubs">—</div>
+              <div class="hub-metric-lbl">Low Submissions</div>
+              <div class="hub-metric-sub">&lt; 3 submissions</div>
+            </div>
+            <div class="hub-metric-card" onclick="openHubModal('feedback_sla_delays')">
+              <div class="hub-metric-num" id="hubSlaDelays">—</div>
+              <div class="hub-metric-lbl">Feedback SLA Delays</div>
+              <div class="hub-metric-sub">ASF &gt; 3 days</div>
+            </div>
+          </div>
+
+          <div id="hubAlertsContainer" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="empty-box">Loading Enterprise Analytics Hub...</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Closeable Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" onclick="if (event.target === this) closeModal();">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Details</div>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-toolbar" id="modalToolbar" style="display:none;"></div>
+      <div class="modal-body" id="modalBody">Loading...</div>
+      <div class="modal-footer" id="modalFooter" style="display:none;">
+        <div id="modalShowing"></div>
+        <div class="pager" id="modalPager"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastRadarData = null;
+    let showAllRadar = false;
+    let modalState = { mode: null, stage: null, filterType: null, weekday: null, page: 1, status: "", modeFilter: "", candQ: "" };
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let ivFilter = { range: "this_week", start: "", end: "" };
+
+    function onIvRangeChange() {
+      const sel = document.getElementById("ivRangeSelect").value;
+      const showCustom = sel === "custom";
+      document.getElementById("ivStartDate").style.display = showCustom ? "inline-block" : "none";
+      document.getElementById("ivEndDate").style.display = showCustom ? "inline-block" : "none";
+      document.getElementById("ivApplyBtn").style.display = showCustom ? "inline-block" : "none";
+      document.getElementById("ivDateErr").style.display = "none";
+      if (!showCustom) {
+        ivFilter = { range: sel, start: "", end: "" };
+        loadSummary();
+      }
+    }
+
+    function applyCustomIvRange() {
+      const sd = document.getElementById("ivStartDate").value;
+      const ed = document.getElementById("ivEndDate").value;
+      const errEl = document.getElementById("ivDateErr");
+      if (!sd || !ed) {
+        errEl.textContent = "Please select both start date and end date.";
+        errEl.style.display = "block";
+        return;
+      }
+      if (sd > ed) {
+        errEl.textContent = "Start date cannot be after end date.";
+        errEl.style.display = "block";
+        return;
+      }
+      errEl.style.display = "none";
+      ivFilter = { range: "custom", start: sd, end: ed };
+      loadSummary();
+    }
+
+    async function loadSummary() {
+      const errBox = document.getElementById("errorBox");
+      errBox.style.display = "none";
+      try {
+        const sp = new URLSearchParams({ iv_range: ivFilter.range });
+        if (ivFilter.range === "custom") {
+          sp.set("iv_start", ivFilter.start);
+          sp.set("iv_end", ivFilter.end);
+        }
+        const res = await fetch(`/api/analytics/summary?${sp.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load analytics");
+
+        const strip = data.top_strip || {};
+        document.getElementById("stripOpenPos").textContent = Number(strip.open_positions ?? 0).toLocaleString();
+        document.getElementById("stripSubmitted").textContent = Number(strip.candidates_submitted ?? 0).toLocaleString();
+        document.getElementById("stripAwaitingScreening").textContent = Number(strip.awaiting_screening ?? 0).toLocaleString();
+        document.getElementById("stripBizRejected").textContent = Number(strip.business_screen_rejected ?? 0).toLocaleString();
+        document.getElementById("stripBizSelected").textContent = Number(strip.business_screen_selected ?? 0).toLocaleString();
+        if (strip.business_screen_selected_note) {
+          document.getElementById("stripBizSelectedItem").title = strip.business_screen_selected_note;
+        }
+        document.getElementById("stripTotalInterviews").textContent = Number(strip.total_interviews ?? 0).toLocaleString();
+        document.getElementById("stripL3Plus").textContent = Number(strip.l3_and_above ?? 0).toLocaleString();
+        document.getElementById("stripSelected").textContent = Number(strip.selected ?? 0).toLocaleString();
+
+        const diag = data.diagnostics || {};
+        const diagBox = document.getElementById("diagBox");
+        // if (diag.interview_rounds_note) {
+        //   diagBox.style.display = "block";
+        //   diagBox.innerHTML = `<strong>Schema Note:</strong> ${esc(diag.interview_rounds_note)}`;
+        // } else {
+        //   diagBox.style.display = "none";
+        // }
+
+        renderPipeline(data.pipeline);
+        lastRadarData = data.near_closure;
+        showAllRadar = false;
+        renderRadar();
+        renderInterviewVelocity(data.interview_velocity);
+      } catch (err) {
+        errBox.style.display = "block";
+        errBox.textContent = `Error loading Cortex Analytics: ${err.message}`;
+      }
+    }
+
+    function renderPipeline(pipeline) {
+      const pills = document.getElementById("roundPills");
+      const bd = pipeline.l3_plus_breakdown || {};
+      const otherUnresolved = pipeline.other_unresolved || { count: 0 };
+      pills.innerHTML = [
+        `<span class="pill pill-maroon">L3: ${bd.L3 || 0}</span>`,
+        `<span class="pill pill-maroon">L4: ${bd.L4 || 0}</span>`,
+        `<span class="pill pill-maroon">L5: ${bd.L5 || 0}</span>`,
+        `<span class="pill" style="cursor:pointer;" onclick="openPipelineModal('other_unresolved')">Other / Unresolved: ${otherUnresolved.count}</span>`,
+      ].join("");
+
+      const stages = pipeline.stages || [];
+      const baseStage = stages.find(s => s.key === "all_submissions");
+      document.getElementById("pipelineTotalMeta").textContent =
+        `Current Status Count: ${baseStage ? baseStage.count : 0}`;
+
+      const container = document.getElementById("pipelineContainer");
+      if (!stages.length) {
+        container.innerHTML = `<div class="empty-box">No open requirements found.</div>`;
+        return;
+      }
+
+      const palette = [
+        { bg: "#f9e7ed", fg: "#540920" },
+        { bg: "#f2cfd9", fg: "#540920" },
+        { bg: "#e6b0c1", fg: "#4a081b" },
+        { bg: "#d589a1", fg: "#3b0515" },
+        { bg: "#be617f", fg: "#ffffff" },
+        { bg: "#9e3555", fg: "#ffffff" },
+        { bg: "#78122f", fg: "#ffffff" },
+      ];
+
+      const n = stages.length;
+      container.innerHTML = stages.map((st, idx) => {
+        const widthPct = Math.round(32 + ((idx / Math.max(1, n - 1)) * 68));
+        const colIdx = Math.min(palette.length - 1, Math.round((idx / Math.max(1, n - 1)) * (palette.length - 1)));
+        const c = palette[colIdx];
+        const rej = st.rejection_branch;
+        const rejHtml = rej
+          ? `<div class="rej-pill" onclick="openPipelineModal('${esc(rej.key)}')">
+               <span>↳ ${esc(rej.label)}</span>
+               <strong>${rej.count}</strong>
+             </div>`
+          : `<div></div>`;
+
+        return `
+          <div class="funnel-row">
+            <div class="trapezoid-wrap">
+              <div
+                class="trapezoid"
+                style="width:${widthPct}%; background:${c.bg}; color:${c.fg}; clip-path: polygon(4% 0%, 96% 0%, 100% 100%, 0% 100%);"
+                onclick="openPipelineModal('${esc(st.key)}')"
+              >
+                <span class="trap-label">${esc(st.label)}</span>
+                <span class="trap-count">${st.count}</span>
+              </div>
+            </div>
+            ${rejHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleRadarMore() {
+      showAllRadar = !showAllRadar;
+      renderRadar();
+    }
+
+    function renderRadar() {
+      if (!lastRadarData) return;
+      document.getElementById("radarReqCount").textContent = lastRadarData.requirements_count;
+      document.getElementById("radarCandCount").textContent = lastRadarData.candidates_count;
+
+      const grid = document.getElementById("radarGrid");
+      const moreRow = document.getElementById("radarMoreRow");
+      const moreBtn = document.getElementById("radarMoreBtn");
+      const items = lastRadarData.items || [];
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">No open requirements currently have candidates in their final round or offer stage.</div>`;
+        moreRow.style.display = "none";
+        return;
+      }
+
+      const visibleItems = showAllRadar ? items : items.slice(0, 2);
+      grid.innerHTML = visibleItems.map(item => {
+        const offerText = item.final_select_count > 0
+          ? `Final Select (${item.final_select_count})`
+          : item.yet_to_join_count > 0
+            ? `Yet To Join (${item.yet_to_join_count})`
+            : item.joined_count > 0
+              ? `Joined (${item.joined_count})`
+              : "View Candidates";
+
+        return `
+          <div class="radar-card">
+            <div>
+              <div class="radar-card-title">${esc(item.role_title)}</div>
+              <div class="radar-card-client">${esc(item.client_name || "—")}</div>
+            </div>
+            <div class="radar-card-cands">👥 ${item.near_closure_total} candidates</div>
+            <div class="radar-round-badge">${esc(item.final_round_label)} Final Round (${item.final_round_count})</div>
+            <button class="radar-action-btn" onclick="openRequirementModal(${item.requirement_id})">${esc(offerText)}</button>
+          </div>
+        `;
+      }).join("");
+
+      if (items.length > 2) {
+        moreRow.style.display = "flex";
+        moreBtn.textContent = showAllRadar ? "Show less" : `More (${items.length - 2} more)`;
+      } else {
+        moreRow.style.display = "none";
+      }
+    }
+
+    function renderInterviewVelocity(iv) {
+      if (!iv) return;
+      document.getElementById("ivWeekMeta").textContent = `${iv.week_start} to ${iv.week_end}`;
+      document.getElementById("ivTotal").textContent = iv.total_scheduled_or_completed;
+      document.getElementById("ivSplitMeta").textContent = `Comp: ${iv.completed_count ?? 0} • Sched: ${iv.scheduled_count ?? 0}`;
+      document.getElementById("ivNoShow").textContent = iv.no_show_count;
+      document.getElementById("ivRate").textContent = `${iv.no_show_rate_pct}%`;
+      document.getElementById("ivDenomNote").textContent = `ⓘ ${iv.denominator_explanation}`;
+      document.getElementById("ivLimitNote").textContent = `ⓘ ${iv.limitation_note}`;
+
+      const splits = iv.weekday_splits || [];
+      const maxVal = Math.max(1, ...splits.map(s => s.completed_count));
+      document.getElementById("ivBars").innerHTML = splits.map(s => {
+        const hPct = s.completed_count > 0 ? Math.max(10, Math.round((s.completed_count / maxVal) * 78)) : 4;
+        return `
+          <div class="iv-bar-col" onclick="openInterviewModal('weekday', ${s.isodow})" title="${esc(s.label)}">
+            <div class="iv-bar-val">${s.completed_count}</div>
+            <div class="iv-bar-rect" style="height:${hPct}px;"></div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("ivBarLabels").innerHTML = splits.map(s => `<div>${esc(s.label)}</div>`).join("");
+    }
+
+    function openModal() { document.getElementById("detailModal").classList.add("open"); }
+    function closeModal() { document.getElementById("detailModal").classList.remove("open"); }
+
+    function openPipelineModal(stageKey) {
+      modalState = { mode: "pipeline", stage: stageKey, filterType: null, weekday: null, page: 1, status: "", modeFilter: "", candQ: "" };
+      openModal();
+      fetchPipelineModal();
+    }
+
+    async function fetchPipelineModal() {
+      const body = document.getElementById("modalBody");
+      const toolbar = document.getElementById("modalToolbar");
+      const footer = document.getElementById("modalFooter");
+      body.innerHTML = "Loading candidates...";
+      const p = new URLSearchParams();
+      p.set("stage", modalState.stage);
+      p.set("page", String(modalState.page));
+      p.set("page_size", "10");
+      if (modalState.status) p.set("status", modalState.status);
+      if (modalState.candQ) p.set("cand_q", modalState.candQ);
+
+      try {
+        const res = await fetch(`/api/analytics/pipeline-candidates?${p.toString()}`);
+        const data = await res.json();
+        document.getElementById("modalTitle").textContent = `${data.stage_label} (${data.total})`;
+
+        toolbar.style.display = "flex";
+        const bdHtml = data.breakdown
+          ? `<div style="display:flex; gap:6px; align-items:center;">${Object.entries(data.breakdown).map(([k, v]) => `<span class="pill pill-maroon">${esc(k)}: ${v}</span>`).join("")}</div>`
+          : "";
+        toolbar.innerHTML = `
+          <input type="text" class="input" placeholder="Search candidate, requirement, client..." value="${esc(modalState.candQ)}"
+            oninput="modalState.candQ=this.value; modalState.page=1; fetchPipelineModal();" />
+          ${(data.available_statuses || []).length > 1 ? `
+            <select class="select" onchange="modalState.status=this.value; modalState.page=1; fetchPipelineModal();">
+              <option value="">All statuses in stage</option>
+              ${data.available_statuses.map(s => `<option value="${esc(s)}" ${modalState.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+            </select>
+          ` : ""}
+          ${bdHtml}
+        `;
+
+        if (!data.items.length) {
+          body.innerHTML = `<div class="empty-box">No candidate submissions match this filter.</div>`;
+        } else {
+          body.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Requirement</th>
+                  <th>Client</th>
+                  <th>Current Status</th>
+                  <th>Interview Round</th>
+                  <th>Entered Status</th>
+                  <th>Days in Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.items.map(c => `
+                  <tr>
+                    <td><strong>${esc(c.candidate_name)}</strong></td>
+                    <td>${esc(c.role_title)} <span style="color:var(--muted);">(${esc(c.req_id || "#" + c.requirement_id)})</span></td>
+                    <td>${esc(c.client_name || "—")}</td>
+                    <td><span class="pill pill-maroon">${esc(c.current_status)}</span></td>
+                    <td>${esc(c.interview_round)}</td>
+                    <td>${esc(c.status_entered_date)}</td>
+                    <td>${c.days_in_status === "Unknown" ? "Unknown" : `${c.days_in_status} days`}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+        }
+        renderModalPager(data.total, data.page, data.page_size, pNum => {
+          modalState.page = pNum;
+          fetchPipelineModal();
+        });
+        footer.style.display = "flex";
+      } catch (err) {
+        body.innerHTML = `<div class="error-banner">${esc(err.message)}</div>`;
+      }
+    }
+
+    function openInterviewModal(filterType, weekday) {
+      modalState = { mode: "interview", stage: null, filterType, weekday, page: 1, status: "", modeFilter: "", candQ: "" };
+      openModal();
+      fetchInterviewModal();
+    }
+
+    async function fetchInterviewModal() {
+      const body = document.getElementById("modalBody");
+      const toolbar = document.getElementById("modalToolbar");
+      const footer = document.getElementById("modalFooter");
+      body.innerHTML = "Loading interviews...";
+
+      const p = new URLSearchParams();
+      p.set("type", modalState.filterType);
+      p.set("range", ivFilter.range);
+      if (ivFilter.range === "custom") {
+        p.set("start_date", ivFilter.start);
+        p.set("end_date", ivFilter.end);
+      }
+      if (modalState.weekday) p.set("weekday", String(modalState.weekday));
+      p.set("page", String(modalState.page));
+      p.set("page_size", "10");
+      if (modalState.status) p.set("status", modalState.status);
+      if (modalState.modeFilter) p.set("mode", modalState.modeFilter);
+      if (modalState.candQ) p.set("cand_q", modalState.candQ);
+
+      try {
+        const res = await fetch(`/api/analytics/interviews?${p.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load interviews");
+        document.getElementById("modalTitle").textContent = `${data.title} (${data.total})`;
+
+        toolbar.style.display = "flex";
+        toolbar.innerHTML = `
+          <input type="text" class="input" placeholder="Search candidate, requirement, client..." value="${esc(modalState.candQ)}"
+            oninput="modalState.candQ=this.value; modalState.page=1; fetchInterviewModal();" />
+          <select class="select" onchange="modalState.status=this.value; modalState.page=1; fetchInterviewModal();">
+            <option value="">All interview statuses</option>
+            ${(data.available_statuses || []).map(s => `<option value="${esc(s)}" ${modalState.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+          </select>
+          <select class="select" onchange="modalState.modeFilter=this.value; modalState.page=1; fetchInterviewModal();">
+            <option value="">All modes</option>
+            ${(data.available_modes || []).map(m => `<option value="${esc(m)}" ${modalState.modeFilter === m ? "selected" : ""}>${esc(m)}</option>`).join("")}
+          </select>
+        `;
+
+        if (!data.items.length) {
+          body.innerHTML = `<div class="empty-box">No interviews found for the selected date range.</div>`;
+        } else {
+          body.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Requirement</th>
+                  <th>Client</th>
+                  <th>Date &amp; Time</th>
+                  <th>Round</th>
+                  <th>Mode / Platform</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.items.map(iv => `
+                  <tr>
+                    <td><strong>${esc(iv.candidate_name)}</strong></td>
+                    <td>${esc(iv.role_title)} <span style="color:var(--muted);">(${esc(iv.req_id || "#" + iv.requirement_id)})</span></td>
+                    <td>${esc(iv.client_name)}</td>
+                    <td>${esc(iv.interview_date)} &bull; ${esc(iv.interview_time)}</td>
+                    <td>${esc(iv.round_label)}</td>
+                    <td>${esc(iv.mode)} / ${esc(iv.platform)}</td>
+                    <td><span class="pill pill-maroon">${esc(iv.interview_status)}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+        }
+        renderModalPager(data.total, data.page, data.page_size, pNum => {
+          modalState.page = pNum;
+          fetchInterviewModal();
+        });
+        footer.style.display = "flex";
+      } catch (err) {
+        body.innerHTML = `<div class="error-banner">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function openRequirementModal(reqId) {
+      openModal();
+      const body = document.getElementById("modalBody");
+      document.getElementById("modalToolbar").style.display = "none";
+      document.getElementById("modalFooter").style.display = "none";
+      body.innerHTML = "Loading requirement details...";
+      try {
+        const res = await fetch(`/api/analytics/requirement-details?requirement_id=${reqId}`);
+        const data = await res.json();
+        const r = data.requirement;
+        document.getElementById("modalTitle").textContent = `${r.role_title} (${r.req_id || "#" + r.requirement_id})`;
+        const cands = data.candidates || [];
+        body.innerHTML = `
+          <div style="margin-bottom:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <span class="pill">Client: ${esc(r.client_name || "—")}</span>
+            <span class="pill">Location: ${esc(r.location_name || "—")}</span>
+            <span class="pill pill-maroon">Status: ${esc(r.job_status)}</span>
+          </div>
+          ${cands.length ? `
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Company</th>
+                  <th>Current Status</th>
+                  <th>Entered Status</th>
+                  <th>Days in Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${cands.map(c => `
+                  <tr>
+                    <td><strong>${esc(c.candidate_name)}</strong></td>
+                    <td>${esc(c.current_company)}</td>
+                    <td><span class="pill pill-maroon">${esc(c.current_status)}</span></td>
+                    <td>${esc(c.status_entered_date)}</td>
+                    <td>${c.days_in_status === "Unknown" ? "Unknown" : `${c.days_in_status} days`}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          ` : `<div class="empty-box">No active candidate submissions for this requirement.</div>`}
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="error-banner">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderModalPager(total, page, pageSize, onPage) {
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
+      const end = Math.min(total, page * pageSize);
+      document.getElementById("modalShowing").textContent = `Showing ${start}–${end} of ${total}`;
+
+      const pager = document.getElementById("modalPager");
+      pager.innerHTML = "";
+      const prev = document.createElement("button");
+      prev.className = "page-btn";
+      prev.textContent = "< Prev";
+      prev.disabled = page <= 1;
+      prev.onclick = () => onPage(page - 1);
+
+      const cur = document.createElement("button");
+      cur.className = "page-btn active";
+      cur.textContent = `${page} / ${totalPages}`;
+
+      const next = document.createElement("button");
+      next.className = "page-btn";
+      next.textContent = "Next >";
+      next.disabled = page >= totalPages;
+      next.onclick = () => onPage(page + 1);
+
+      pager.append(prev, cur, next);
+    }
+
+    async function loadEnterpriseHub() {
+      const container = document.getElementById("hubAlertsContainer");
+      try {
+        const res = await fetch("/api/analytics/enterprise-hub");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load Enterprise Analytics Hub");
+
+        const c = data.cards || {};
+        document.getElementById("hubCritical").textContent = c.critical_ageing ?? 0;
+        document.getElementById("hubScreenRej").textContent = c.screen_rejects ?? 0;
+        document.getElementById("hubLowSubs").textContent = c.low_submissions ?? 0;
+        document.getElementById("hubSlaDelays").textContent = c.feedback_sla_delays ?? 0;
+
+        const a = data.alerts || {};
+        container.innerHTML = [
+          renderAlertGroup(
+            "Critical Ageing Requirements",
+            "critical_ageing",
+            a.critical_ageing || [],
+            r => `
+              <div>
+                <div class="hub-alert-main">${esc(r.role_title)}</div>
+                <div class="hub-alert-sub">${esc(r.client_name)} &bull; Subs: ${r.submission_count} &bull; HM: ${esc(r.hiring_manager)}</div>
+              </div>
+              <span class="pill pill-maroon">${r.days_open}d</span>
+            `
+          ),
+          renderAlertGroup(
+            "High Business-Screen Rejections",
+            "business_screen_rejects",
+            a.high_business_screen_rejects || [],
+            r => `
+              <div>
+                <div class="hub-alert-main">${esc(r.role_title)} (${r.reject_pct}% Rejection, ${r.reject_count} of ${r.total_submissions} rejected)</div>
+                <div class="hub-alert-sub">${esc(r.client_name)} &bull; HM: ${esc(r.hiring_manager)}</div>
+              </div>
+              <span class="pill pill-maroon">${r.reject_pct}%</span>
+            `
+          ),
+          renderAlertGroup(
+            "Low-Submission Requirements",
+            "low_submissions",
+            a.low_submissions || [],
+            r => `
+              <div>
+                <div class="hub-alert-main">${esc(r.role_title)}</div>
+                <div class="hub-alert-sub">${esc(r.client_name)} &bull; HM: ${esc(r.hiring_manager)}</div>
+              </div>
+              <span class="pill pill-maroon">${r.submission_count} subs</span>
+            `
+          ),
+          renderAlertGroup(
+            "Feedback SLA Delays (>3 days)",
+            "feedback_sla_delays",
+            a.feedback_sla_delays || [],
+            r => `
+              <div>
+                <div class="hub-alert-main">${esc(r.candidate_name)}</div>
+                <div class="hub-alert-sub">${esc(r.role_title)} &bull; ${esc(r.client_name)} &bull; HM: ${esc(r.hiring_manager)}</div>
+              </div>
+              <span class="pill pill-maroon">${r.wait_days === "Unknown" ? "Unknown" : r.wait_days + "d"}</span>
+            `,
+            data.feedback_sla_summary
+          ),
+        ].join("");
+      } catch (err) {
+        container.innerHTML = `<div class="error-banner">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderAlertGroup(title, category, rows, rowRenderer, summaryLine = "") {
+      return `
+        <div class="hub-alert-group">
+          <div class="hub-alert-head">
+            <span>${esc(title)}</span>
+            <button class="hub-alert-link" onclick="openHubModal('${esc(category)}')">View details</button>
+          </div>
+          ${summaryLine ? `<div class="hub-alert-row" style="background:#fcfcfd; font-weight:600; color:var(--maroon-dark);" onclick="openHubModal('${esc(category)}')">"${esc(summaryLine)}"</div>` : ""}
+          <div class="hub-alert-list">
+            ${rows.length
+              ? rows.map(r => `<div class="hub-alert-row" onclick="openHubModal('${esc(category)}')">${rowRenderer(r)}</div>`).join("")
+              : `<div class="hub-alert-empty">No matching records.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    let nearClosureModalState = { mode: "requirements", page: 1 };
+
+    function openNearClosureModal(mode) {
+      nearClosureModalState = { mode, page: 1 };
+      openModal();
+      fetchNearClosureModal();
+    }
+
+    async function fetchNearClosureModal() {
+      const body = document.getElementById("modalBody");
+      const toolbar = document.getElementById("modalToolbar");
+      const footer = document.getElementById("modalFooter");
+      toolbar.style.display = "none";
+      body.innerHTML = "Loading near-closure details...";
+
+      try {
+        const p = new URLSearchParams({
+          mode: nearClosureModalState.mode,
+          page: String(nearClosureModalState.page),
+          page_size: "20",
+        });
+        const res = await fetch(`/api/analytics/near-closure/details?${p.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load near-closure details");
+        document.getElementById("modalTitle").textContent = `${data.title} (${data.total})`;
+
+        if (!data.items.length) {
+          body.innerHTML = `<div class="empty-box">No matching records found.</div>`;
+        } else if (nearClosureModalState.mode === "requirements") {
+          body.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Requirement</th>
+                  <th>Client</th>
+                  <th>Final Round</th>
+                  <th>Final Round Cands</th>
+                  <th>Final Select</th>
+                  <th>Yet To Join</th>
+                  <th>Joined</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.items.map(r => `
+                  <tr>
+                    <td><strong>${esc(r.role_title)}</strong> <span style="color:var(--muted);">(${esc(r.req_id || "#" + r.requirement_id)})</span></td>
+                    <td>${esc(r.client_name)}</td>
+                    <td><span class="pill pill-maroon">${esc(r.final_round_label)}</span></td>
+                    <td>${r.final_round_count}</td>
+                    <td>${r.final_select_count}</td>
+                    <td>${r.yet_to_join_count}</td>
+                    <td>${r.joined_count}</td>
+                    <td><button class="btn-outline" onclick="openRequirementModal(${r.requirement_id})">View details</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>`;
+        } else {
+          body.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Requirement</th>
+                  <th>Client</th>
+                  <th>Current Status</th>
+                  <th>Interview Round</th>
+                  <th>Entered Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.items.map(c => `
+                  <tr>
+                    <td><strong>${esc(c.candidate_name)}</strong></td>
+                    <td>${esc(c.role_title)} <span style="color:var(--muted);">(${esc(c.req_id || "#" + c.requirement_id)})</span></td>
+                    <td>${esc(c.client_name)}</td>
+                    <td><span class="pill pill-maroon">${esc(c.current_status)}</span></td>
+                    <td>${esc(c.interview_round)}</td>
+                    <td>${esc(c.status_entered_date)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>`;
+        }
+        renderModalPager(data.total, data.page, data.page_size, pNum => {
+          nearClosureModalState.page = pNum;
+          fetchNearClosureModal();
+        });
+        footer.style.display = "flex";
+      } catch (err) {
+        body.innerHTML = `<div class="error-banner">${esc(err.message)}</div>`;
+      }
+    }
+
+    let hubModalState = { category: null, page: 1 };
+
+    function openHubModal(category) {
+      hubModalState = { category, page: 1 };
+      openModal();
+      fetchHubModal();
+    }
+
+    async function fetchHubModal() {
+      const body = document.getElementById("modalBody");
+      const toolbar = document.getElementById("modalToolbar");
+      const footer = document.getElementById("modalFooter");
+      toolbar.style.display = "none";
+      body.innerHTML = "Loading details...";
+
+      try {
+        const p = new URLSearchParams({
+          category: hubModalState.category,
+          page: String(hubModalState.page),
+          page_size: "10",
+        });
+        const res = await fetch(`/api/analytics/enterprise-hub/details?${p.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load details");
+        document.getElementById("modalTitle").textContent = `${data.title} (${data.total})`;
+
+        if (!data.items.length) {
+          body.innerHTML = `<div class="empty-box">No matching records found.</div>`;
+        } else if (hubModalState.category === "critical_ageing") {
+          body.innerHTML = `
+            <table>
+              <thead><tr><th>Requirement</th><th>Client</th><th>Days Open</th><th>Submissions</th><th>Hiring Manager</th><th>Action</th></tr></thead>
+              <tbody>${data.items.map(r => `
+                <tr>
+                  <td><strong>${esc(r.role_title)}</strong> (${esc(r.req_id || "#" + r.requirement_id)})</td>
+                  <td>${esc(r.client_name)}</td>
+                  <td><span class="pill pill-maroon">${r.days_open} days</span></td>
+                  <td>${r.submission_count}</td>
+                  <td>${esc(r.hiring_manager)}</td>
+                  <td><button class="btn-outline" onclick="openRequirementModal(${r.requirement_id})">View details</button></td>
+                </tr>`).join("")}
+              </tbody>
+            </table>`;
+        } else if (hubModalState.category === "screen_rejects") {
+          body.innerHTML = `
+            <table>
+              <thead><tr><th>Candidate</th><th>Requirement</th><th>Client</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>${data.items.map(r => `
+                <tr>
+                  <td><strong>${esc(r.candidate_name)}</strong></td>
+                  <td>${esc(r.role_title)} (${esc(r.req_id || "#" + r.requirement_id)})</td>
+                  <td>${esc(r.client_name)}</td>
+                  <td>${esc(r.submission_date)}</td>
+                  <td><span class="pill pill-maroon">${esc(r.status)}</span></td>
+                  <td><button class="btn-outline" onclick="openRequirementModal(${r.requirement_id})">View details</button></td>
+                </tr>`).join("")}
+              </tbody>
+            </table>`;
+        } else if (hubModalState.category === "business_screen_rejects") {
+          body.innerHTML = `
+            <table>
+              <thead><tr><th>Requirement</th><th>Client</th><th>Rejects / Total</th><th>Rejection %</th><th>Hiring Manager</th><th>Action</th></tr></thead>
+              <tbody>${data.items.map(r => `
+                <tr>
+                  <td><strong>${esc(r.role_title)}</strong> (${esc(r.req_id || "#" + r.requirement_id)})</td>
+                  <td>${esc(r.client_name)}</td>
+                  <td>${r.reject_count} of ${r.total_submissions}</td>
+                  <td><span class="pill pill-maroon">${r.reject_pct}%</span></td>
+                  <td>${esc(r.hiring_manager)}</td>
+                  <td><button class="btn-outline" onclick="openRequirementModal(${r.requirement_id})">View details</button></td>
+                </tr>`).join("")}
+              </tbody>
+            </table>`;
+        } else if (hubModalState.category === "low_submissions") {
+          body.innerHTML = `
+            <table>
+              <thead><tr><th>Requirement</th><th>Client</th><th>Submissions</th><th>Hiring Manager</th><th>Action</th></tr></thead>
+              <tbody>${data.items.map(r => `
+                <tr>
+                  <td><strong>${esc(r.role_title)}</strong> (${esc(r.req_id || "#" + r.requirement_id)})</td>
+                  <td>${esc(r.client_name)}</td>
+                  <td><span class="pill pill-maroon">${r.submission_count}</span></td>
+                  <td>${esc(r.hiring_manager)}</td>
+                  <td><button class="btn-outline" onclick="openRequirementModal(${r.requirement_id})">View details</button></td>
+                </tr>`).join("")}
+              </tbody>
+            </table>`;
+        } else if (hubModalState.category === "feedback_sla_delays") {
+          body.innerHTML = `
+            <table>
+              <thead><tr><th>Candidate</th><th>Requirement</th><th>Client</th><th>Entered ASF</th><th>Waiting</th><th>Hiring Manager</th><th>Action</th></tr></thead>
+              <tbody>${data.items.map(r => `
+                <tr>
+                  <td><strong>${esc(r.candidate_name)}</strong></td>
+                  <td>${esc(r.role_title)} (${esc(r.req_id || "#" + r.requirement_id)})</td>
+                  <td>${esc(r.client_name)}</td>
+                  <td>${esc(r.entered_at)}</td>
+                  <td><span class="pill pill-maroon">${r.wait_days === "Unknown" ? "Unknown" : r.wait_days + " days"}</span></td>
+                  <td>${esc(r.hiring_manager)}</td>
+                  <td><button class="btn-outline" onclick="openRequirementModal(${r.requirement_id})">View details</button></td>
+                </tr>`).join("")}
+              </tbody>
+            </table>`;
+        }
+
+        renderModalPager(data.total, data.page, data.page_size, pNum => {
+          hubModalState.page = pNum;
+          fetchHubModal();
+        });
+        footer.style.display = "flex";
+      } catch (err) {
+        body.innerHTML = `<div class="error-banner">${esc(err.message)}</div>`;
+      }
+    }
+
+    function makeThreadId() {
+      return (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, "")
+        : `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    }
+
+    let chatThreadId = makeThreadId();
+    let chatThreads = [{ id: chatThreadId, label: "Current chat", messages: [] }];
+    let chatSending = false;
+    let copilotState = "idle"; // idle | listening | transcribing | thinking | error
+    let lastRetryAction = null;
+
+    function getCurrentThread() {
+      let t = chatThreads.find(x => x.id === chatThreadId);
+      if (!t) {
+        t = { id: chatThreadId, label: "Current chat", messages: [] };
+        chatThreads.push(t);
+      }
+      return t;
+    }
+
+    function updateThreadSelector() {
+      const sel = document.getElementById("chatThreadSelect");
+      if (!sel) return;
+      if (chatThreads.length <= 1) {
+        sel.style.display = "none";
+        return;
+      }
+      sel.style.display = "inline-block";
+      sel.innerHTML = chatThreads
+        .map(t => `<option value="${esc(t.id)}" ${t.id === chatThreadId ? "selected" : ""}>${esc(t.label)}</option>`)
+        .join("");
+    }
+
+    function renderThreadMessages() {
+      const box = document.getElementById("chatMessages");
+      const thread = getCurrentThread();
+      box.innerHTML = "";
+      if (!thread.messages.length) {
+        box.innerHTML = `<div class="chat-empty">Ask a question about Open Positions, Pipeline stages, Interviews, or Risk Analytics.</div>`;
+        return;
+      }
+      thread.messages.forEach(m => createChatRow(m.role, m.text));
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function switchChatThread(threadId) {
+      if (!threadId || threadId === chatThreadId) return;
+      chatThreadId = threadId;
+      renderThreadMessages();
+      updateThreadSelector();
+    }
+
+    function startNewChat() {
+      const current = getCurrentThread();
+      if (!current.messages.length) {
+        document.getElementById("chatInput").focus();
+        setCopilotState("idle", "How can I help you?", "");
+        return;
+      }
+      const newId = makeThreadId();
+      chatThreadId = newId;
+      chatThreads.push({ id: newId, label: `Chat ${chatThreads.length + 1}`, messages: [] });
+      renderThreadMessages();
+      updateThreadSelector();
+      setCopilotState("idle", "How can I help you?", "");
+      document.getElementById("chatInput").focus();
+    }
+
+    function setCopilotState(state, statusMsg, previewText = "") {
+      copilotState = state;
+      const card = document.getElementById("copilotCard");
+      const statusEl = document.getElementById("copilotStatusText");
+      const previewEl = document.getElementById("copilotPreview");
+      const micBtn = document.getElementById("micBtn");
+      const sendBtn = document.getElementById("chatSendBtn");
+
+      if (card) card.setAttribute("data-state", state);
+      if (statusEl && statusMsg !== undefined) statusEl.textContent = statusMsg;
+      if (previewEl && previewText !== undefined) previewEl.textContent = previewText;
+
+      if (micBtn) {
+        micBtn.classList.toggle("recording", state === "listening");
+        micBtn.disabled = (state === "transcribing" || state === "thinking");
+        micBtn.title = state === "listening" ? "Stop recording" : "Record voice question";
+      }
+      if (sendBtn) {
+        sendBtn.disabled = (state === "listening" || state === "transcribing" || state === "thinking");
+      }
+    }
+
+    function retryLastAction() {
+      if (typeof lastRetryAction === "function") {
+        const fn = lastRetryAction;
+        lastRetryAction = null;
+        fn();
+      } else {
+        setCopilotState("idle", "How can I help you?", "");
+      }
+    }
+
+    function formatInlineMd(escapedText) {
+      return escapedText
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function renderSafeMarkdown(rawText) {
+      // Escape all HTML first so raw LLM output can never inject tags or scripts
+      const safe = esc(rawText || "");
+      const lines = safe.split(/\r?\n/);
+      const out = [];
+      let i = 0;
+
+      const isTableSep = line => /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(line);
+      const splitTableRow = line => {
+        let trimmed = line.trim();
+        if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+        if (trimmed.endsWith("|")) trimmed = trimmed.slice(0, -1);
+        return trimmed.split("|").map(cell => cell.trim());
+      };
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Blank line
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        // Markdown table
+        if (line.includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+          const headers = splitTableRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
+            rows.push(splitTableRow(lines[i]));
+            i++;
+          }
+          const thHtml = headers.map(h => `<th>${formatInlineMd(h)}</th>`).join("");
+          const bodyHtml = rows.map(r => {
+            const cells = headers.map((_, idx) => `<td>${formatInlineMd(r[idx] ?? "")}</td>`).join("");
+            return `<tr>${cells}</tr>`;
+          }).join("");
+          out.push(`<div class="chat-md-table-wrap"><table><thead><tr>${thHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`);
+          continue;
+        }
+
+        // Headings (# .. ####)
+        const hMatch = line.match(/^\s*(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          out.push(`<h${lvl}>${formatInlineMd(hMatch[2])}</h${lvl}>`);
+          i++;
+          continue;
+        }
+
+        // Unordered list
+        if (/^\s*[-*]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMd(lines[i].replace(/^\s*[-*]\s+/, ""))}</li>`);
+            i++;
+          }
+          out.push(`<ul>${items.join("")}</ul>`);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMd(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+            i++;
+          }
+          out.push(`<ol>${items.join("")}</ol>`);
+          continue;
+        }
+
+        // Paragraph (group consecutive plain lines)
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() !== "" &&
+          !/^\s*(#{1,4})\s+/.test(lines[i]) &&
+          !/^\s*[-*]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !(lines[i].includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1]))
+        ) {
+          paraLines.push(formatInlineMd(lines[i]));
+          i++;
+        }
+        out.push(`<p>${paraLines.join("<br>")}</p>`);
+      }
+
+      return `<div class="chat-md">${out.join("")}</div>`;
+    }
+
+    function avatarSvg(role) {
+      if (role === "user") {
+        return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+      }
+      return `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.4L20.5 10.5l-6.4 2.1L12 19l-2.1-6.4L3.5 10.5l6.4-2.1L12 2z"></path></svg>`;
+    }
+
+    function createChatRow(role, text) {
+      const box = document.getElementById("chatMessages");
+      const empty = box.querySelector(".chat-empty");
+      if (empty) empty.remove();
+
+      const row = document.createElement("div");
+      row.className = `chat-row ${role}`;
+
+      const avatar = document.createElement("div");
+      avatar.className = `chat-avatar ${role}`;
+      avatar.innerHTML = avatarSvg(role);
+
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `chat-msg ${role}`;
+      if (role === "assistant") {
+        msgDiv.innerHTML = renderSafeMarkdown(text);
+      } else {
+        msgDiv.textContent = text;
+      }
+
+      if (role === "user") {
+        row.append(msgDiv, avatar);
+      } else {
+        row.append(avatar, msgDiv);
+      }
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      return { row, avatar, msgDiv };
+    }
+
+    function appendChatMsg(role, text) {
+      const thread = getCurrentThread();
+      thread.messages.push({ role, text });
+      if (role === "user" && thread.messages.filter(m => m.role === "user").length === 1) {
+        thread.label = text.length > 22 ? `${text.slice(0, 22)}...` : text;
+        updateThreadSelector();
+      }
+      return createChatRow(role, text);
+    }
+
+    async function sendChatMessage(event) {
+      if (event) event.preventDefault();
+      if (chatSending || copilotState === "listening" || copilotState === "transcribing") return;
+      const input = document.getElementById("chatInput");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      appendChatMsg("user", msg);
+      input.value = "";
+      await runChatRequest(msg);
+    }
+
+    async function runChatRequest(msg) {
+      chatSending = true;
+      lastRetryAction = () => runChatRequest(msg);
+      setCopilotState("thinking", "Thinking...", `“${msg}”`);
+      const loadingRow = createChatRow("assistant", "Analyzing ATS data...");
+      const thread = getCurrentThread();
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg, thread_id: chatThreadId }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const errMsg = data.error || "Unable to get a response.";
+          loadingRow.row.className = "chat-row error";
+          loadingRow.avatar.className = "chat-avatar error";
+          loadingRow.msgDiv.className = "chat-msg error";
+          loadingRow.msgDiv.textContent = errMsg;
+          thread.messages.push({ role: "error", text: errMsg });
+          setCopilotState("error", "Something went wrong", errMsg);
+        } else {
+          if (data.thread_id) {
+            thread.id = data.thread_id;
+            chatThreadId = data.thread_id;
+          }
+          const reply = data.reply || "No response returned.";
+          loadingRow.msgDiv.innerHTML = renderSafeMarkdown(reply);
+          thread.messages.push({ role: "assistant", text: reply });
+          document.getElementById("chatMessages").scrollTop = document.getElementById("chatMessages").scrollHeight;
+          lastRetryAction = null;
+          setCopilotState("idle", "How can I help you?", "");
+        }
+      } catch (err) {
+        const errMsg = "Network error while contacting the analytics assistant.";
+        loadingRow.row.className = "chat-row error";
+        loadingRow.avatar.className = "chat-avatar error";
+        loadingRow.msgDiv.className = "chat-msg error";
+        loadingRow.msgDiv.textContent = errMsg;
+        thread.messages.push({ role: "error", text: errMsg });
+        setCopilotState("error", "Network error", errMsg);
+      } finally {
+        chatSending = false;
+        if (copilotState === "thinking") {
+          setCopilotState("idle", "How can I help you?", "");
+        }
+      }
+    }
+
+    // --- Real Web Audio API Waveform & Orb Visualizer ---
+    const reducedMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    let audioContext = null;
+    let analyserNode = null;
+    let audioSourceNode = null;
+    let freqDataArray = null;
+    let waveAnimId = null;
+    let wavePhase = 0;
+    let liveLevel = 0;
+
+    function initAudioAnalyser(stream) {
+      stopAudioAnalyser();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        audioContext = new AudioCtx();
+        analyserNode = audioContext.createAnalyser();
+        analyserNode.fftSize = 128;
+        analyserNode.smoothingTimeConstant = 0.78;
+        audioSourceNode = audioContext.createMediaStreamSource(stream);
+        audioSourceNode.connect(analyserNode);
+        freqDataArray = new Uint8Array(analyserNode.frequencyBinCount);
+      } catch (e) {
+        stopAudioAnalyser();
+      }
+    }
+
+    function stopAudioAnalyser() {
+      if (audioSourceNode) {
+        try { audioSourceNode.disconnect(); } catch (e) {}
+        audioSourceNode = null;
+      }
+      if (analyserNode) {
+        try { analyserNode.disconnect(); } catch (e) {}
+        analyserNode = null;
+      }
+      if (audioContext) {
+        try { audioContext.close(); } catch (e) {}
+        audioContext = null;
+      }
+      freqDataArray = null;
+      liveLevel = 0;
+    }
+
+    function drawCopilotWaveform() {
+      const canvas = document.getElementById("copilotWaveCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Compute real microphone energy when listening
+      let targetLevel = 0;
+      const bars = document.querySelectorAll("#copilotOrb .orb-bar");
+      if (copilotState === "listening" && analyserNode && freqDataArray) {
+        analyserNode.getByteFrequencyData(freqDataArray);
+        let sum = 0;
+        for (let i = 0; i < freqDataArray.length; i++) sum += freqDataArray[i];
+        targetLevel = Math.min(1, (sum / (freqDataArray.length * 255)) * 2.4);
+        liveLevel = liveLevel * 0.72 + targetLevel * 0.28;
+
+        // Drive central orb vertical bars directly from AnalyserNode frequency bins
+        bars.forEach((bar, idx) => {
+          const binIdx = Math.min(freqDataArray.length - 1, idx * 3 + 2);
+          const v = freqDataArray[binIdx] / 255;
+          const centerWeight = 1 - Math.abs(idx - (bars.length - 1) / 2) / ((bars.length - 1) / 2 + 0.5);
+          const px = Math.round(6 + v * 36 * (0.45 + 0.75 * centerWeight));
+          bar.style.height = `${px}px`;
+        });
+      } else if (copilotState === "transcribing" || copilotState === "thinking") {
+        liveLevel = 0.22;
+        const speed = copilotState === "transcribing" ? 0.14 : 0.08;
+        bars.forEach((bar, idx) => {
+          const wave = reducedMotionQuery && reducedMotionQuery.matches
+            ? 0.5
+            : (Math.sin(wavePhase * (speed / 0.03) + idx * 0.65) + 1) / 2;
+          bar.style.height = `${Math.round(8 + wave * 18)}px`;
+        });
+      } else {
+        liveLevel = liveLevel * 0.85;
+        bars.forEach((bar, idx) => {
+          const centerWeight = 1 - Math.abs(idx - (bars.length - 1) / 2) / ((bars.length - 1) / 2 + 0.5);
+          bar.style.height = `${Math.round(5 + centerWeight * 11)}px`;
+        });
+      }
+
+      // Draw symmetrical layered waveforms extending from both sides of the orb
+      const midY = h / 2;
+      const orbRadius = 46 * dpr;
+      const maxAmp = (h * 0.38) * (
+        copilotState === "listening"
+          ? Math.max(0.14, liveLevel * 1.15)
+          : (copilotState === "transcribing" || copilotState === "thinking")
+            ? 0.28
+            : 0.10
+      );
+
+      const waveLayers = [
+        { freq: 0.022, speed: 1.0, ampScale: 1.0, color: "rgba(219, 39, 119, 0.26)", fill: "rgba(244, 114, 154, 0.14)" },
+        { freq: 0.031, speed: -1.35, ampScale: 0.72, color: "rgba(152, 35, 70, 0.35)", fill: "rgba(190, 42, 92, 0.12)" },
+        { freq: 0.045, speed: 1.75, ampScale: 0.48, color: "rgba(120, 18, 47, 0.45)", fill: "rgba(120, 18, 47, 0.09)" },
+      ];
+
+      const isReduced = reducedMotionQuery && reducedMotionQuery.matches;
+      if (!isReduced) wavePhase += (copilotState === "listening" ? 0.075 : 0.028);
+
+      waveLayers.forEach(layer => {
+        // Draw right side and mirror symmetrically to left side
+        [1, -1].forEach(dir => {
+          const startX = w / 2 + dir * orbRadius;
+          const span = Math.max(10, w / 2 - orbRadius - 6 * dpr);
+          const steps = 42;
+          ctx.beginPath();
+          ctx.moveTo(startX, midY);
+          for (let s = 0; s <= steps; s++) {
+            const t = s / steps;
+            const x = startX + dir * t * span;
+            const envelope = Math.sin(t * Math.PI) * (1 - t * 0.35);
+            const yOffset = Math.sin(t * span * layer.freq + wavePhase * layer.speed) * maxAmp * layer.ampScale * envelope;
+            ctx.lineTo(x, midY + yOffset);
+          }
+          ctx.lineTo(startX + dir * span, midY);
+          ctx.strokeStyle = layer.color;
+          ctx.lineWidth = 1.4 * dpr;
+          ctx.stroke();
+
+          ctx.lineTo(startX, midY);
+          ctx.closePath();
+          ctx.fillStyle = layer.fill;
+          ctx.fill();
+        });
+      });
+
+      if (!isReduced) {
+        waveAnimId = requestAnimationFrame(drawCopilotWaveform);
+      }
+    }
+
+    function startWaveLoop() {
+      if (waveAnimId) cancelAnimationFrame(waveAnimId);
+      drawCopilotWaveform();
+    }
+
+    // --- Sarvam Speech-to-Text Recording ---
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
+    let voiceTimerId = null;
+    let voiceSeconds = 0;
+    let voiceCancelled = false;
+    const MAX_RECORDING_SECONDS = 30;
+
+    function releaseMicrophone() {
+      if (voiceTimerId) {
+        clearInterval(voiceTimerId);
+        voiceTimerId = null;
+      }
+      stopAudioAnalyser();
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      mediaRecorder = null;
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function pickSupportedMimeType() {
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus",
+        "audio/mp4",
+      ];
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+      return candidates.find(t => MediaRecorder.isTypeSupported(t)) || "";
+    }
+
+    async function toggleVoiceRecording() {
+      if (copilotState === "transcribing" || copilotState === "thinking" || chatSending) return;
+      if (copilotState === "listening") {
+        stopVoiceRecording();
+        return;
+      }
+      await startVoiceRecording();
+    }
+
+    async function startVoiceRecording() {
+      lastRetryAction = () => startVoiceRecording();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        setCopilotState("error", "Unsupported browser", "Voice recording requires Chrome, Edge, or Firefox.");
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        releaseMicrophone();
+        if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")) {
+          setCopilotState("error", "Microphone denied", "Please allow microphone access in your browser.");
+        } else if (err && (err.name === "NotFoundError" || err.name === "DevicesNotFoundError")) {
+          setCopilotState("error", "No microphone found", "Connect a microphone and try again.");
+        } else {
+          setCopilotState("error", "Microphone error", "Unable to access microphone.");
+        }
+        return;
+      }
+
+      try {
+        initAudioAnalyser(mediaStream);
+        const mimeType = pickSupportedMimeType();
+        mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+        audioChunks = [];
+        voiceCancelled = false;
+        voiceSeconds = 0;
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onerror = () => {
+          releaseMicrophone();
+          setCopilotState("error", "Recording error", "Please try recording again.");
+        };
+        mediaRecorder.onstop = async () => {
+          const recordedType = (mediaRecorder && mediaRecorder.mimeType) || mimeType || "audio/webm";
+          const chunks = audioChunks.slice();
+          audioChunks = [];
+          releaseMicrophone();
+
+          if (voiceCancelled) {
+            setCopilotState("idle", "How can I help you?", "");
+            return;
+          }
+          const blob = new Blob(chunks, { type: recordedType });
+          if (!blob.size || blob.size < 256) {
+            setCopilotState("error", "Empty recording", "Recording was silent. Please speak clearly and try again.");
+            return;
+          }
+          await transcribeVoiceBlob(blob, recordedType);
+        };
+
+        mediaRecorder.start(250);
+        setCopilotState("listening", "Listening...", "Speak your question in English or Telugu");
+        document.getElementById("voiceStopLabel").textContent = `Stop recording (${formatTimer(0)})`;
+        voiceTimerId = setInterval(() => {
+          voiceSeconds += 1;
+          document.getElementById("voiceStopLabel").textContent = `Stop recording (${formatTimer(voiceSeconds)})`;
+          if (voiceSeconds >= MAX_RECORDING_SECONDS) {
+            stopVoiceRecording();
+          }
+        }, 1000);
+      } catch (err) {
+        releaseMicrophone();
+        setCopilotState("error", "Recording error", "Unable to start audio recording in this browser.");
+      }
+    }
+
+    function stopVoiceRecording() {
+      if (copilotState !== "listening" || !mediaRecorder) return;
+      voiceCancelled = false;
+      if (mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      } else {
+        releaseMicrophone();
+        setCopilotState("idle", "How can I help you?", "");
+      }
+    }
+
+    function cancelVoiceRecording() {
+      voiceCancelled = true;
+      audioChunks = [];
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      } else {
+        releaseMicrophone();
+        setCopilotState("idle", "How can I help you?", "");
+      }
+    }
+
+    async function transcribeVoiceBlob(blob, mimeType) {
+      lastRetryAction = () => transcribeVoiceBlob(blob, mimeType);
+      setCopilotState("transcribing", "Transcribing...", "Converting your voice to text");
+      const ext = mimeType.includes("ogg") ? "ogg" : mimeType.includes("mp4") ? "m4a" : "webm";
+      const formData = new FormData();
+      formData.append("audio", blob, `voice_query.${ext}`);
+
+      try {
+        const res = await fetch("/api/speech-to-text", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          setCopilotState("error", "Transcription failed", (data && data.message) || "Unable to transcribe audio.");
+        } else {
+          const input = document.getElementById("chatInput");
+          const existing = input.value.trim();
+          input.value = existing ? `${existing} ${data.transcript}` : data.transcript;
+          input.focus();
+          lastRetryAction = null;
+          setCopilotState("idle", "How can I help you?", `“${data.transcript}”`);
+        }
+      } catch (err) {
+        setCopilotState("error", "Network error", "Could not reach speech-to-text service.");
+      }
+    }
+
+    startWaveLoop();
+    loadSummary();
+    loadEnterpriseHub();
+  </script>
+</body>
+
+</html>
